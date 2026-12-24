@@ -55,11 +55,12 @@ export JAVA_HOME=/path/to/jdk-25
 export RUSTRA_WORKSPACE=/path/to/Rustra
 export RUSTRA_CLI="$RUSTRA_WORKSPACE/target/debug/rustra"
 ./gradlew test buildPlugin verifyPluginStructure verifyPluginProjectConfiguration
+python3 smoke/run.py
 ```
 
 Use `gradlew.bat` and PowerShell environment variables on Windows. The real CLI test needs both Rustra variables. Without them, the unit tests run and the integration test is skipped. CI sets both variables and builds a pinned Rustra revision. No database or running service is needed. The installable ZIP is in `build/distributions/`.
 
-To exercise the plugin in a disposable IDE, use `./gradlew runIde`. For the automated headless startup test on Windows or Linux, run `python smoke/run.py /path/to/installed/RustRover` after packaging. This harness loads the ZIP in an isolated sandbox, checks action registration and instantiates the settings UI. It is separate from the shipped plugin.
+The IntelliJ Platform test starts a test application, looks up the Rustra actions and settings service, and opens and resets the settings form on the event dispatch thread. During packaging, RustRover indexes the plugin in a separate sandbox. The Python 3 check inspects the final ZIP, including the classes, icons, licenses and the actions and form controls in that index. To try the full UI interactively, use `./gradlew runIde` with a licensed IDE.
 
 ## Scope
 

@@ -1,3 +1,5 @@
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+
 plugins {
     kotlin("jvm") version "2.4.20"
     id("org.jetbrains.intellij.platform") version "2.20.1"
@@ -15,10 +17,13 @@ kotlin { jvmToolchain(25) }
 
 dependencies {
     intellijPlatform {
+        testFramework(TestFrameworkType.Platform)
         val installed = providers.environmentVariable("RUSTRA_DEV_IDE").orNull
         if (installed == null) rustRover("2026.3.3") else local(installed)
     }
     implementation("com.google.code.gson:gson:2.13.2")
+    testImplementation("junit:junit:4.13.2")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.13.4")
     testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.4")
 }
