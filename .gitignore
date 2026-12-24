@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+.idea/
+.intellijPlatform/
+.local/
+build/
+out/
+*.iml
+local.properties
+*.log
+.env
+*.key
+*.pem
