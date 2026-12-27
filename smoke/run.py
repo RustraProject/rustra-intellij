@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import zipfile
@@ -46,6 +47,9 @@ def verify(archive):
                      "META-INF/pluginIcon_dark.svg", "icons/rustra.svg", "icons/rustra_dark.svg"):
         check(resource in classes, f"Missing {resource}")
 
+    wizard = descriptor.find("./extensions/directoryProjectGenerator")
+    check(wizard is not None, "Missing New Project registration")
+    check(wizard.attrib["implementation"].replace(".", "/") + ".class" in classes, "Missing wizard class")
     actions = descriptor.findall(".//action")
     check({a.attrib["id"] for a in actions} == ACTIONS, "Incomplete action list")
     for action in actions:
@@ -53,11 +57,14 @@ def verify(archive):
         check(action.attrib["text"] in indexes["preferences.keymap"], action.attrib["id"])
     fields = {"Rustra executable:", "Framework directory:", "Test Connection"}
     check(fields <= indexes[PLUGIN + ".settings"], "Missing controls in the RustRover settings index")
-    print(f"Verified {archive.name} with {len(actions)} indexed actions and the Rustra settings form")
+    print(f"Verified {archive.name} with {len(actions)} indexed actions, the New Project generator and settings form")
     print(f"SHA-256 {hashlib.sha256(archive.read_bytes()).hexdigest()}")
 
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
-    package, = (root / "build/distributions").glob("rustra-intellij-*.zip")
+    if len(sys.argv) == 2:
+        package = Path(sys.argv[1])
+    else:
+        package, = (root / "build/distributions").glob("rustra-intellij-*.zip")
     verify(package)

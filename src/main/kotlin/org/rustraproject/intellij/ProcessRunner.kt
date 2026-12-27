@@ -49,6 +49,8 @@ internal class ProcessRunner(
                 val children = process.descendants().use { it.toList() }
                 children.asReversed().forEach { it.destroyForcibly() }
                 process.destroyForcibly()
+                // Windows keeps the working directory locked until the process has actually exited.
+                process.waitFor(2, TimeUnit.SECONDS)
             }
             reader.cancel(true)
         }

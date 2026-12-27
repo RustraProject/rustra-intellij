@@ -1,14 +1,14 @@
 # Rustra for RustRover
 
-A Kotlin plugin that connects [Rustra](https://github.com/RustraProject/Rustra) services to JetBrains RustRover. Check your CLI installation, inspect a service, and diagnose configuration problems from the IDE.
+A Kotlin plugin that connects [Rustra](https://github.com/RustraProject/Rustra) services to JetBrains RustRover. Create services from **New Project**, check your CLI installation, inspect a service and diagnose configuration problems from the IDE.
 
-**0.1.0 · IDE01 preview** · RustRover 2026.3.x (build 263) · [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE)
+**0.3.0 · IDE02 preview** · RustRover 2026.3.x (build 263) · [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE)
 
 ## Install from disk
 
 1. Download the `rustra-intellij` artifact from a successful [GitHub Actions run](https://github.com/RustraProject/rustra-intellij/actions/workflows/verify.yml), or [build it locally](#build-and-test). Unpack the artifact once to get the plugin ZIP.
-2. Open **Settings → Plugins → ⚙ → Install Plugin from Disk** in RustRover and choose `rustra-intellij-0.1.0.zip`. Leave the plugin ZIP intact. Restart if prompted.
-3. Build the [reference CLI](https://github.com/RustraProject/Rustra/tree/816d59b207f8730b224c54b7e2ba55938342469a) with Rust 1.88 or later. Run this in the Rustra framework checkout.
+2. Open **Settings → Plugins → ⚙ → Install Plugin from Disk** in RustRover and choose `rustra-intellij-0.3.0.zip`. Leave the plugin ZIP intact. Restart if prompted.
+3. Build the [reference CLI](https://github.com/RustraProject/Rustra/tree/ecdd1bc6e24641d532b6bc6ae1f396142c13c25b) with Rust 1.88 or later. Run this in the Rustra framework checkout.
 
 ```sh
 cargo build --locked -p rustra-cli
@@ -17,6 +17,25 @@ cargo build --locked -p rustra-cli
 Open **Settings → Tools → Rustra**. Choose the absolute path to `target/debug/rustra` (Windows uses `rustra.exe`) or leave it blank to search the IDE's PATH. An explicit path takes precedence. If the framework moved, select the directory containing `crates/rustra/Cargo.toml` in **Framework directory**.
 
 Click **Test Connection**. A successful response shows the executable, version and number of files in a minimal project preview. Click **Apply** to save these machine-local settings. The plugin does not install Rust or download the framework.
+
+## Create a service
+
+1. Open **New Project** on the welcome screen or **File → New → Project**. Select **Rustra** under **Other** in the left column. Rustra is a separate generator. Update both the plugin and the CLI before opening the wizard. Check that `rustra new --help` lists `--no-auto-start`.
+2. Select a new or empty directory. The package name defaults to a lowercase version of the directory name. Enter a separate ASCII package name for a non-ASCII path.
+3. Pick **Minimal**, **Modular** or **Enterprise**. Select PostgreSQL, Redis, OIDC, OpenAPI or **Dockerfile** as needed. Leave **Start local services on cargo run** enabled for automatic setup. The Enterprise template with OIDC includes OpenAPI.
+4. Check the executable and optional framework paths. The wizard starts with your Rustra settings. Only use a trusted CLI.
+5. Click **Preview Files** to run the CLI with `--dry-run`. Check the file list and select **Create**. Changing a field requires a new preview. The CLI creates the service and RustRover opens the directory as a Cargo project. Successful creation saves the two paths locally.
+
+If a package name is reserved by Rust or the CLI, try a name such as `shop-api`. If opening the project is canceled after generation, use **File → Open** and select its folder. The CLI may leave partial output on an I/O failure. Check the folder before retrying.
+
+## Run the new project
+
+Open the terminal in the project directory and run `cargo run`. The CLI generates a private `.env` and a shareable `.env.example`. Only the selected dependencies appear in `compose.yaml`. The **Dockerfile** checkbox controls packaging the application separately.
+
+- With PostgreSQL, Redis or OIDC selected, start Docker Desktop or a Docker engine with Compose v2. A debug run starts the selected services, waits for readiness and then starts the API. OIDC includes a local Keycloak realm. See the generated README for token instructions.
+- Without those dependencies, `cargo run` does not use Docker. Selecting only **Dockerfile** also prepares an optional Compose application build.
+- For manual startup, uncheck **Start local services on cargo run** before previewing or set `RUSTRA_DEV_COMPOSE=0` in the generated `.env`. Use `docker compose up -d --wait` before running the API, or configure your own service URLs.
+- Stop the API with Ctrl+C. Run `docker compose down` to stop local dependencies. Database volumes persist. Keep `.env` out of version control. Release builds use process variables only.
 
 ## Check a service
 
@@ -37,7 +56,7 @@ Open the new directory in RustRover. In a workspace with multiple services, sele
 | Check Rustra Architecture | `architecture check --json` | Module boundaries and dependency errors. |
 | Rustra Settings | — | Edit CLI and framework paths. |
 
-Actions read files on disk. Save edits before running a check. Use only a trusted CLI and trusted projects. Some checks call Cargo and inherit the IDE process environment. Set required variables in that environment, never in the plugin settings. Rustra diagnostics can contain local paths and project information. Review them before sharing.
+Actions read files on disk. Save edits before running a check. Use only a trusted CLI and trusted projects. Some checks call Cargo and inherit the IDE process environment. Doctor reads the project's local `.env`. Process variables take precedence. Keep credentials out of plugin settings. Rustra diagnostics can contain local paths and project information. Review them before sharing.
 
 ### Troubleshooting
 
@@ -58,10 +77,10 @@ export RUSTRA_CLI="$RUSTRA_WORKSPACE/target/debug/rustra"
 python3 smoke/run.py
 ```
 
-Use `gradlew.bat` and PowerShell environment variables on Windows. The real CLI test needs both Rustra variables. Without them, the unit tests run and the integration test is skipped. CI sets both variables and builds a pinned Rustra revision. No database or running service is needed. The installable ZIP is in `build/distributions/`.
+Use `gradlew.bat` and PowerShell environment variables on Windows. The real CLI test needs both Rustra variables. Without them, the unit and registration tests run and real CLI tests are skipped. CI sets both variables and builds a pinned Rustra revision. No database or running service is needed. The installable ZIP is in `build/distributions/`.
 
-The IntelliJ Platform test starts a test application, looks up the Rustra actions and settings service, and opens and resets the settings form on the event dispatch thread. During packaging, RustRover indexes the plugin in a separate sandbox. The Python 3 check inspects the final ZIP, including the classes, icons, licenses and the actions and form controls in that index. To try the full UI interactively, use `./gradlew runIde` with a licensed IDE.
+The IntelliJ Platform test starts a test application, looks up the Rustra actions and settings service, checks the New Project registration, tests the live preview and resets the settings form on the event dispatch thread. During packaging, RustRover indexes the plugin in a separate sandbox. The Python 3 check inspects the final ZIP, including the classes, icons, licenses and the actions and form controls in that index. To try the full UI interactively, use `./gradlew runIde` with a licensed IDE.
 
 ## Scope
 
-IDE01 provides the plugin infrastructure and CLI integration. The project creation wizard (IDE02), code generators, dedicated tool window, run configurations and code intelligence are planned separately. See [the implementation notes](docs/architecture.md) and [the Rustra CLI reference](https://rustraproject.github.io/Rustra/cli/).
+IDE01 provides the plugin infrastructure and CLI integration. IDE02 adds project creation. Component generation, a dedicated tool window, run configurations and code intelligence are planned separately. See [the implementation notes](docs/architecture.md) and [the Rustra CLI reference](https://rustraproject.github.io/Rustra/cli/).
