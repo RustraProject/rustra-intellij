@@ -6,9 +6,9 @@ A Kotlin plugin that connects [Rustra](https://github.com/RustraProject/Rustra) 
 
 ## Install from disk
 
-1. Download the `rustra-intellij` artifact from a successful [GitHub Actions run](https://github.com/RustraProject/rustra-intellij/actions/workflows/verify.yml), or [build it locally](#build-and-test). Unpack the artifact once to get the plugin ZIP.
+1. Download [rustra-intellij-0.3.0.zip](https://github.com/RustraProject/rustra-intellij/releases/download/v0.3.0/rustra-intellij-0.3.0.zip) from the [GitHub release](https://github.com/RustraProject/rustra-intellij/releases/tag/v0.3.0), or [build it locally](#build-and-test).
 2. Open **Settings → Plugins → ⚙ → Install Plugin from Disk** in RustRover and choose `rustra-intellij-0.3.0.zip`. Leave the plugin ZIP intact. Restart if prompted.
-3. Build the [reference CLI](https://github.com/RustraProject/Rustra/tree/ecdd1bc6e24641d532b6bc6ae1f396142c13c25b) with Rust 1.88 or later. Run this in the Rustra framework checkout.
+3. Build the [reference CLI](https://github.com/RustraProject/Rustra/tree/9f0e255455562431ea56489bb47e1953ed1ab1d9) with Rust 1.94.1 or later. Run this in the Rustra framework checkout.
 
 ```sh
 cargo build --locked -p rustra-cli

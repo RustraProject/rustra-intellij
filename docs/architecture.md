@@ -2,7 +2,7 @@
 
 ## Boundaries
 
-Rustra owns project semantics. The plugin supplies typed CLI requests and interprets machine-readable responses. The framework is an external checkout and never bundled. The reference contract comes from [the Rustra CLI](https://github.com/RustraProject/Rustra/tree/ecdd1bc6e24641d532b6bc6ae1f396142c13c25b/crates/rustra-cli).
+Rustra owns project semantics. The plugin supplies typed CLI requests and interprets machine-readable responses. The framework is an external checkout and never bundled. The reference contract comes from [the Rustra CLI](https://github.com/RustraProject/Rustra/tree/9f0e255455562431ea56489bb47e1953ed1ab1d9/crates/rustra-cli).
 
 - The application service persists two paths in non-roaming IDE storage. No project file selects an executable. An invalid override fails closed. PATH discovery skips relative entries.
 - Project actions check IDE trust. They use a project-scoped coroutine and interruptible I/O. Canceling a task or closing a project interrupts the wait and stops the running process tree. The settings probe is separately cancellable.

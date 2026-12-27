@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: RustraProject/Rustra
-          ref: ecdd1bc6e24641d532b6bc6ae1f396142c13c25b
+          ref: 9f0e255455562431ea56489bb47e1953ed1ab1d9
           path: .local/framework
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
